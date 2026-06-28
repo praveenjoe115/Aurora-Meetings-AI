@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ meeting.title }} - Aurora AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-aurora-dark">
+    <nav class="sidebar bg-aurora-navy">
+        <div class="sidebar-header p-3 border-bottom border-dark"><h4 class="text-cyan mb-0"><i class="fas fa-bolt me-2"></i>Aurora AI</h4></div>
+        <ul class="nav flex-column p-3">
+            <li class="nav-item"><a class="nav-link text-light-gray" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link text-light-gray" href="/meetings"><i class="fas fa-calendar-alt me-2"></i>Meetings</a></li>
+            <li class="nav-item"><a class="nav-link text-light-gray" href="/profile"><i class="fas fa-user me-2"></i>Profile</a></li>
+            <li class="nav-item mt-4"><a class="nav-link text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar d-flex justify-content-between align-items-center p-3 bg-aurora-navy border-bottom border-dark">
+            <h4 class="text-white mb-0">{{ meeting.title }}</h4>
+            <div>
+                <a href="/meeting/{{ meeting.id }}/export-pdf" class="btn btn-outline-cyan me-2"><i class="fas fa-file-pdf me-2"></i>Export PDF</a>
+                <a href="/meeting/{{ meeting.id }}/generate-ai" class="btn btn-cyan"><i class="fas fa-brain me-2"></i>Generate AI Insights</a>
+            </div>
+        </header>
+
+        <div class="container-fluid p-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}{% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                {% endfor %}{% endif %}
+            {% endwith %}
+
+            <div class="row g-4">
+                <!-- Meeting Info & Agenda -->
+                <div class="col-md-4">
+                    <div class="card bg-aurora-card border-0 p-3 mb-4">
+                        <h6 class="text-cyan mb-3"><i class="fas fa-info-circle me-2"></i>Meeting Info</h6>
+                        <p class="text-light-gray mb-1"><strong class="text-white">Date:</strong> {{ meeting.date }}</p>
+                        <p class="text-light-gray mb-1"><strong class="text-white">Time:</strong> {{ meeting.time }}</p>
+                        <p class="text-light-gray mb-1"><strong class="text-white">Status:</strong> <span class="badge bg-primary">{{ meeting.status }}</span></p>
+                        <p class="text-light-gray mb-1"><strong class="text-white">Participants:</strong> {{ meeting.participants or 'None' }}</p>
+                        <hr class="border-dark">
+                        <p class="text-light-gray small">{{ meeting.description or 'No description provided.' }}</p>
+                    </div>
+
+                    <div class="card bg-aurora-card border-0 p-3 mb-4">
+                        <h6 class="text-cyan mb-3"><i class="fas fa-list-ul me-2"></i>Agenda</h6>
+                        <ul class="list-group list-group-flush bg-transparent">
+                            {% for a in agendas %}
+                            <li class="list-group-item bg-transparent text-light-gray border-dark">{{ loop.index }}. {{ a.title }}</li>
+                            {% else %}
+                            <li class="list-group-item bg-transparent text-light-gray border-0">No agenda items.</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="card bg-aurora-card border-0 p-3">
+                        <h6 class="text-cyan mb-3"><i class="fas fa-bell me-2"></i>Send Reminder</h6>
+                        <form method="POST" action="/meeting/{{ meeting.id }}/send-reminder">
+                            <button type="submit" class="btn btn-outline-cyan w-100"><i class="fas fa-paper-plane me-2"></i>Send Email Reminder</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Notes & AI Summary -->
+                <div class="col-md-8">
+                    <!-- Notes -->
+                    <div class="card bg-aurora-card border-0 p-3 mb-4">
+                        <h6 class="text-cyan mb-3"><i class="fas fa-sticky-note me-2"></i>Meeting Notes</h6>
+                        <form method="POST" action="/meeting/{{ meeting.id }}/notes">
+                            <textarea name="content" class="form-control bg-aurora-input text-white mb-3" rows="8" placeholder="Type your meeting notes here...">{{ notes.content if notes else '' }}</textarea>
+                            <button type="submit" class="btn btn-cyan"><i class="fas fa-save me-2"></i>Save Notes</button>
+                        </form>
+                    </div>
+
+                    <!-- AI Summary -->
+                    {% if summary %}
+                    <div class="card bg-aurora-card border-0 p-3 mb-4 border-start border-cyan border-4">
+                        <h6 class="text-cyan mb-3"><i class="fas fa-brain me-2"></i>AI Summary & Insights</h6>
+                        <div class="mb-3">
+                            <span class="badge bg-{{ 'success' if summary.sentiment == 'Positive' else ('danger' if summary.sentiment == 'Negative' else 'secondary') }} mb-2">Sentiment: {{ summary.sentiment }}</span>
+                            <p class="text-light-gray">{{ summary.summary_text }}</p>
+                        </div>
+                        {% if summary.decisions %}
+                        <div class="mb-2"><strong class="text-white">Decisions:</strong> <span class="text-light-gray">{{ summary.decisions }}</span></div>
+                        {% endif %}
+                        {% if summary.insights %}
+                        <div><strong class="text-white">Insights:</strong> <span class="text-light-gray">{{ summary.insights }}</span></div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Action Items -->
+                    <div class="card bg-aurora-card border-0 p-3">
+                        <h6 class="text-cyan mb-3"><i class="fas fa-tasks me-2"></i>Action Items</h6>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-sm align-middle">
+                                <thead><tr><th>Task</th><th>Priority</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    {% for item in action_items %}
+                                    <tr>
+                                        <td class="text-white">{{ item.task }}</td>
+                                        <td><span class="badge bg-{{ 'danger' if item.priority == 'high' else ('warning' if item.priority == 'medium' else 'info') }}">{{ item.priority }}</span></td>
+                                        <td>
+                                            <select class="form-select form-select-sm bg-aurora-input text-white action-status" data-id="{{ item.id }}">
+                                                <option value="pending" {{ 'selected' if item.status == 'pending' }}>Pending</option>
+                                                <option value="in_progress" {{ 'selected' if item.status == 'in_progress' }}>In Progress</option>
+                                                <option value="completed" {{ 'selected' if item.status == 'completed' }}>Completed</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="3" class="text-center text-light-gray">No action items yet. Generate AI insights to auto-create them.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

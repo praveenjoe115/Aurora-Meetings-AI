@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Meeting - Aurora AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body class="bg-aurora-dark">
+    <nav class="sidebar bg-aurora-navy">
+        <div class="sidebar-header p-3 border-bottom border-dark"><h4 class="text-cyan mb-0"><i class="fas fa-bolt me-2"></i>Aurora AI</h4></div>
+        <ul class="nav flex-column p-3">
+            <li class="nav-item"><a class="nav-link text-light-gray" href="/dashboard"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link text-light-gray" href="/meetings"><i class="fas fa-calendar-alt me-2"></i>Meetings</a></li>
+            <li class="nav-item mt-4"><a class="nav-link text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-bar p-3 bg-aurora-navy border-bottom border-dark">
+            <h4 class="text-white mb-0">Edit Meeting</h4>
+        </header>
+
+        <div class="container-fluid p-4">
+            <div class="card bg-aurora-card border-0 p-4">
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-light-gray">Meeting Title</label>
+                            <input type="text" name="title" class="form-control bg-aurora-input text-white" value="{{ meeting.title }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-light-gray">Status</label>
+                            <select name="status" class="form-select bg-aurora-input text-white">
+                                <option value="upcoming" {{ 'selected' if meeting.status == 'upcoming' }}>Upcoming</option>
+                                <option value="in_progress" {{ 'selected' if meeting.status == 'in_progress' }}>In Progress</option>
+                                <option value="completed" {{ 'selected' if meeting.status == 'completed' }}>Completed</option>
+                                <option value="cancelled" {{ 'selected' if meeting.status == 'cancelled' }}>Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light-gray">Date</label>
+                            <input type="date" name="date" class="form-control bg-aurora-input text-white" value="{{ meeting.date }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-light-gray">Time</label>
+                            <input type="time" name="time" class="form-control bg-aurora-input text-white" value="{{ meeting.time }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-light-gray">Participants</label>
+                            <input type="text" name="participants" class="form-control bg-aurora-input text-white" value="{{ meeting.participants }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label text-light-gray">Description</label>
+                            <textarea name="description" class="form-control bg-aurora-input text-white" rows="4">{{ meeting.description }}</textarea>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <a href="/meetings" class="btn btn-outline-light">Cancel</a>
+                            <button type="submit" class="btn btn-cyan px-4"><i class="fas fa-save me-2"></i>Update Meeting</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
