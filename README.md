@@ -32,13 +32,15 @@
 ### Prerequisites
 - Python 3.8+
 - MySQL Server
-
 ### 1. Clone & Setup Environment
+
 ```bash
 git clone <repository-url>
 cd aurora_meetings
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
+```
+
 ## Screenshots
 
 ### Homepage
